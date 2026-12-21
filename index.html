@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ספירה! 🎈</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    direction: rtl;
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  body {
+    background: linear-gradient(135deg, #fce4d6 0%, #f9c4b8 40%, #f4a7a9 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+  }
+  #app {
+    width: 100%;
+    max-width: 900px;
+    height: min(700px, calc(100dvh - 20px));
+    background: rgba(255,255,255,0.3);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 30px;
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding-top: calc(20px + env(safe-area-inset-top));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  .bg-shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.5;
+    animation: float 8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-30px) rotate(180deg); }
+  }
+
+  .screen {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+    min-height: 0;
+  }
+  .screen.active { display: flex; }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background: rgba(255,255,255,0.55);
+    border-radius: 20px;
+    margin-bottom: 15px;
+    flex-shrink: 0;
+  }
+  .progress-wrap {
+    flex: 1;
+    margin: 0 15px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 20px;
+    height: 24px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #A7C59A, #F2AC55);
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border-radius: 20px;
+    box-shadow: 0 0 12px rgba(167,197,154,0.6);
+  }
+  .level-badge {
+    background: linear-gradient(135deg, #F4A7A9, #F9B26A);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 15px;
+    font-size: 18px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    white-space: nowrap;
+  }
+  .score-badge {
+    background: linear-gradient(135deg, #C4A8DA, #A2B1BB);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 15px;
+    font-size: 18px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    white-space: nowrap;
+  }
+
+  #start-screen {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .game-title {
+    font-size: clamp(44px, 9vw, 86px);
+    color: #fff;
+    text-shadow: 3px 3px 0 #F4A7A9, 6px 6px 0 rgba(196,168,218,0.5), 0 10px 25px rgba(0,0,0,0.15);
+    margin-bottom: 20px;
+    animation: bounce 2s ease-in-out infinite;
+    letter-spacing: 2px;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+  .subtitle {
+    font-size: clamp(18px, 3.5vw, 28px);
+    color: #fff;
+    margin-bottom: 40px;
+    text-shadow: 2px 2px 0 rgba(162,177,187,0.4);
+    padding: 0 10px;
+  }
+  .big-btn {
+    background: linear-gradient(135deg, #F4A7A9, #F9B26A);
+    color: white;
+    border: none;
+    padding: 22px 55px;
+    font-size: clamp(22px, 4.5vw, 36px);
+    font-family: inherit;
+    font-weight: 900;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #c47a7c, 0 12px 25px rgba(0,0,0,0.15);
+    transition: all 0.15s;
+    letter-spacing: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .big-btn:hover { transform: translateY(-3px); box-shadow: 0 11px 0 #c47a7c, 0 15px 30px rgba(0,0,0,0.2); }
+  .big-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 #c47a7c; }
+
+  .question {
+    text-align: center;
+    font-size: clamp(20px, 4vw, 32px);
+    color: #5a4a6a;
+    text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+    margin: 10px 0;
+    min-height: 40px;
+    flex-shrink: 0;
+  }
+  .items-area {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+    background: rgba(255,255,255,0.45);
+    border-radius: 25px;
+    margin: 10px 0;
+    min-height: 0;
+    align-content: center;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .item {
+    font-size: clamp(36px, 7vw, 70px);
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.3s;
+  }
+  .item:hover { transform: scale(1.2) rotate(10deg); }
+  @keyframes popIn {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 15px;
+    flex-shrink: 0;
+  }
+  .answer-btn {
+    color: white;
+    border: none;
+    padding: 18px;
+    font-size: clamp(24px, 5vw, 42px);
+    font-family: inherit;
+    font-weight: 900;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.15);
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+  .answer-btn.color-0 {
+    background: linear-gradient(135deg, #C4A8DA, #a88cc0);
+    box-shadow: 0 6px 0 #8a6fa3, 0 8px 15px rgba(0,0,0,0.12);
+  }
+  .answer-btn.color-0:active { box-shadow: 0 2px 0 #8a6fa3; }
+  .answer-btn.color-1 {
+    background: linear-gradient(135deg, #F4A7A9, #e08a8c);
+    box-shadow: 0 6px 0 #c47a7c, 0 8px 15px rgba(0,0,0,0.12);
+  }
+  .answer-btn.color-1:active { box-shadow: 0 2px 0 #c47a7c; }
+  .answer-btn.color-2 {
+    background: linear-gradient(135deg, #A7C59A, #8aaa7d);
+    box-shadow: 0 6px 0 #6e8f62, 0 8px 15px rgba(0,0,0,0.12);
+  }
+  .answer-btn.color-2:active { box-shadow: 0 2px 0 #6e8f62; }
+  .answer-btn.color-3 {
+    background: linear-gradient(135deg, #F9B26A, #e09a50);
+    box-shadow: 0 6px 0 #c4803a, 0 8px 15px rgba(0,0,0,0.12);
+  }
+  .answer-btn.color-3:active { box-shadow: 0 2px 0 #c4803a; }
+
+  .answer-btn:hover { transform: translateY(-2px); }
+  .answer-btn:active { transform: translateY(4px); }
+  .answer-btn.correct {
+    background: linear-gradient(135deg, #A7C59A, #7ab86a) !important;
+    box-shadow: 0 6px 0 #5a9a4a !important;
+    animation: correctPulse 0.6s;
+  }
+  .answer-btn.wrong {
+    background: linear-gradient(135deg, #F4A7A9, #d66a6c) !important;
+    box-shadow: 0 6px 0 #a84a4c !important;
+    animation: shake 0.5s;
+  }
+  @keyframes correctPulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-10px); }
+    40%,80% { transform: translateX(10px); }
+  }
+
+  .match-area {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 10px;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: space-around;
+  }
+  .match-item {
+    background: rgba(255,255,255,0.75);
+    border-radius: 20px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 4px solid transparent;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(18px, 3.5vw, 32px);
+    color: #5a4a6a;
+    font-weight: 900;
+    touch-action: manipulation;
+    overflow: hidden;
+    word-break: break-word;
+  }
+  .match-item:hover { transform: scale(1.05); }
+  .match-item.selected {
+    border-color: #F9B26A;
+    background: rgba(249,178,106,0.35);
+    transform: scale(1.08);
+  }
+  .match-item.matched {
+    background: linear-gradient(135deg, #A7C59A, #7ab86a);
+    color: white;
+    cursor: default;
+    animation: correctPulse 0.5s;
+  }
+  .match-item.wrong-match {
+    animation: shake 0.5s;
+    border-color: #F4A7A9;
+  }
+  .match-emoji { font-size: clamp(12px, 2.2vw, 22px); line-height: 1.1; }
+
+  #final-screen {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .final-title {
+    font-size: clamp(36px, 8vw, 70px);
+    color: #fff;
+    text-shadow: 3px 3px 0 #F4A7A9, 6px 6px 0 rgba(196,168,218,0.5), 0 10px 25px rgba(0,0,0,0.15);
+    animation: bounce 1s ease-in-out infinite;
+    margin-bottom: 20px;
+  }
+  .final-sub {
+    font-size: clamp(18px, 4vw, 32px);
+    color: #fff;
+    text-shadow: 2px 2px 0 rgba(162,177,187,0.4);
+    margin-bottom: 30px;
+    padding: 0 10px;
+  }
+
+  .balloon {
+    position: fixed;
+    width: 75px;
+    height: 90px;
+    cursor: pointer;
+    z-index: 9999;
+    pointer-events: auto;
+    animation: floatUp linear forwards;
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+    touch-action: manipulation;
+    border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(-8deg); }
+    100% { transform: translateY(-150vh) rotate(8deg); }
+  }
+  .balloon::before {
+    content: '';
+    position: absolute;
+    top: 12%;
+    left: 22%;
+    width: 28%;
+    height: 22%;
+    background: radial-gradient(circle, rgba(255,255,255,0.7), transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .balloon::after {
+    content: '';
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    width: 2px;
+    height: 18px;
+    background: #555;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .pop-effect {
+    position: fixed;
+    pointer-events: none;
+    z-index: 10000;
+    font-size: 60px;
+    animation: popBurst 0.6s forwards;
+  }
+  @keyframes popBurst {
+    0% { transform: scale(0.5); opacity: 1; }
+    100% { transform: scale(2.5); opacity: 0; }
+  }
+
+  .restart-btn-final {
+    background: linear-gradient(135deg, #C4A8DA, #F4A7A9);
+    border: none;
+    padding: 16px 30px;
+    border-radius: 25px;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 20px;
+    cursor: pointer;
+    color: white;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.15);
+    box-shadow: 0 6px 0 #8a6fa3, 0 10px 20px rgba(0,0,0,0.15);
+    transition: all 0.2s;
+    margin-top: 10px;
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+  .restart-btn-final:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #8a6fa3, 0 12px 25px rgba(0,0,0,0.2); }
+  .restart-btn-final:active { transform: translateY(4px); box-shadow: 0 2px 0 #8a6fa3; }
+
+  .level-transition {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #C4A8DA, #A2B1BB);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 50;
+    border-radius: 30px;
+    color: white;
+    text-align: center;
+    padding: 20px;
+  }
+  .level-transition.show { display: flex; animation: fadeIn 0.4s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .level-transition h2 {
+    font-size: clamp(32px, 7vw, 60px);
+    margin-bottom: 15px;
+    animation: bounce 1s infinite;
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.15);
+  }
+  .level-transition p { font-size: clamp(16px, 3vw, 24px); padding: 0 20px; text-shadow: 2px 2px 0 rgba(0,0,0,0.1); }
+
+  .music-btn {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(255,255,255,0.7);
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 22px;
+    cursor: pointer;
+    z-index: 100;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    left: calc(15px + env(safe-area-inset-left));
+    top: calc(15px + env(safe-area-inset-top));
+  }
+  .music-btn:hover { background: rgba(255,255,255,0.95); transform: scale(1.1); }
+
+  @media (max-width: 768px) {
+    #app { padding: 15px; border-radius: 20px; }
+    .bg-shape { opacity: 0.35; }
+  }
+  @media (max-width: 500px) {
+    body { padding: 5px; }
+    #app { padding: 12px; border-radius: 15px; height: calc(100dvh - 10px); }
+    .top-bar { padding: 8px 10px; margin-bottom: 10px; }
+    .level-badge, .score-badge { padding: 6px 10px; font-size: 14px; }
+    .progress-wrap { margin: 0 8px; height: 20px; }
+    .question { font-size: clamp(18px, 4vw, 24px); margin: 8px 0; }
+    .items-area { padding: 10px; margin: 8px 0; gap: 8px; }
+    .item { font-size: clamp(32px, 8vw, 50px); }
+    .answers { gap: 8px; margin-top: 10px; }
+    .answer-btn { padding: 12px 8px; border-radius: 15px; }
+    .match-area { gap: 8px; padding: 5px; }
+    .match-item { padding: 8px; min-height: 50px; border-radius: 12px; font-size: clamp(14px, 3vw, 22px); }
+    .match-emoji { font-size: clamp(10px, 2vw, 16px); }
+    .balloon { width: 55px; height: 68px; }
+    .final-title { font-size: clamp(32px, 9vw, 50px); }
+    .final-sub { font-size: clamp(16px, 4vw, 22px); }
+    .restart-btn-final { padding: 12px 24px; font-size: 18px; }
+    .big-btn { padding: 18px 40px; }
+  }
+  @media (max-width: 380px) {
+    .answers { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .answer-btn { padding: 14px; font-size: clamp(28px, 8vw, 36px); }
+    .game-title { font-size: clamp(36px, 11vw, 50px); }
+    .subtitle { font-size: clamp(14px, 4vw, 18px); margin-bottom: 25px; }
+    .big-btn { padding: 14px 30px; font-size: clamp(18px, 5vw, 24px); }
+    .match-area { gap: 6px; }
+    .match-item { min-height: 44px; font-size: clamp(12px, 3vw, 18px); padding: 6px; }
+  }
+  @media (max-height: 600px) {
+    .game-title { font-size: clamp(32px, 8vw, 50px); margin-bottom: 10px; }
+    .subtitle { margin-bottom: 20px; font-size: clamp(14px, 3vw, 18px); }
+    .big-btn { padding: 14px 30px; }
+    .items-area { min-height: 100px; padding: 10px; margin: 5px 0; }
+    .question { margin: 5px 0; min-height: 30px; }
+    .final-title { margin-bottom: 10px; }
+    .final-sub { margin-bottom: 15px; }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    #app { height: 100dvh; border-radius: 0; }
+    body { padding: 0; }
+    .game-title { font-size: clamp(28px, 6vw, 40px); margin-bottom: 5px; }
+    .subtitle { font-size: clamp(12px, 2.5vw, 16px); margin-bottom: 10px; }
+    .big-btn { padding: 10px 25px; font-size: clamp(16px, 3vw, 22px); }
+    .items-area { min-height: 80px; }
+    .item { font-size: clamp(28px, 5vw, 40px); }
+    .answers { gap: 6px; margin-top: 8px; }
+    .answer-btn { padding: 8px; font-size: clamp(20px, 4vw, 28px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .balloon { animation: none; }
+  }
+  @supports not ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+    #app { background: rgba(255,255,255,0.85); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bg-shape" style="width:130px;height:130px;background:#F4A7A9;top:5%;left:5%;"></div>
+  <div class="bg-shape" style="width:90px;height:90px;background:#F9B26A;top:60%;left:8%;animation-delay:-2s;"></div>
+  <div class="bg-shape" style="width:110px;height:110px;background:#A2B1BB;top:15%;right:5%;animation-delay:-4s;"></div>
+  <div class="bg-shape" style="width:100px;height:100px;background:#A7C59A;bottom:10%;right:10%;animation-delay:-6s;"></div>
+  <div class="bg-shape" style="width:80px;height:80px;background:#C4A8DA;bottom:20%;left:15%;animation-delay:-3s;"></div>
+
+  <button class="music-btn" id="music-btn" title="מוזיקה">🎵</button>
+
+  <div id="start-screen" class="screen active">
+    <h1 class="game-title">סְפִירָה!</h1>
+    <p class="subtitle">🎈 לומדים לספור עד 10 🎈</p>
+    <button class="big-btn" id="start-btn">▶ לְשַׂחֵק</button>
+  </div>
+
+  <div id="game-screen" class="screen">
+    <div class="top-bar">
+      <div class="level-badge" id="level-badge">שלב 1</div>
+      <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      <div class="score-badge" id="score-badge">⭐ 0</div>
+    </div>
+    <div class="question" id="question">כמה פריטים?</div>
+    <div class="items-area" id="items-area"></div>
+    <div class="answers" id="answers"></div>
+    <div class="match-area" id="match-area" style="display:none;"></div>
+  </div>
+
+  <div id="final-screen" class="screen">
+    <h1 class="final-title">🎉 מְצֻיָּן! 🎉</h1>
+    <p class="final-sub">כֹּל הַכָּבוֹד!<br>לחץ על הבלונים כדי לפוצץ אותם 💥</p>
+    <button class="restart-btn-final" id="restart-btn-final">🔄 לְשַׂחֵק שׁוּב</button>
+  </div>
+
+  <div class="level-transition" id="level-transition">
+    <h2 id="transition-title">שלב 2!</h2>
+    <p id="transition-text">חבר מספר לכמות המתאימה</p>
+  </div>
+</div>
+
+<script>
+// ============ קוֹלוֹת ============
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function initAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new AudioCtx(); } catch(e) {}
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTone(freq, duration, type='sine', volume=0.2, delay=0) {
+  if (!audioCtx) return;
+  try {
+    const t = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(volume, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + duration);
+  } catch(e) {}
+}
+function playCorrect() {
+  playTone(523.25, 0.15, 'sine', 0.25);
+  playTone(659.25, 0.15, 'sine', 0.25, 0.12);
+  playTone(783.99, 0.25, 'sine', 0.25, 0.24);
+}
+function playWrong() {
+  playTone(200, 0.15, 'sawtooth', 0.2);
+  playTone(150, 0.25, 'sawtooth', 0.2, 0.15);
+}
+function playPop() {
+  playTone(800 + Math.random()*400, 0.08, 'square', 0.15);
+  playTone(400, 0.1, 'sine', 0.1, 0.05);
+}
+function playFanfare() {
+  const notes = [523.25, 659.25, 783.99, 1046.50];
+  notes.forEach((n, i) => playTone(n, 0.3, 'triangle', 0.25, i*0.15));
+}
+
+// ============ מוּזִיקָה ============
+let musicPlaying = false;
+let musicTimeout = null;
+const melody = [
+  {f: 523.25, d: 0.25}, {f: 587.33, d: 0.25}, {f: 659.25, d: 0.25}, {f: 523.25, d: 0.25},
+  {f: 659.25, d: 0.25}, {f: 587.33, d: 0.25}, {f: 523.25, d: 0.5},
+  {f: 783.99, d: 0.25}, {f: 783.99, d: 0.25}, {f: 880.00, d: 0.25}, {f: 783.99, d: 0.25},
+  {f: 659.25, d: 0.25}, {f: 587.33, d: 0.25}, {f: 523.25, d: 0.5},
+  {f: 587.33, d: 0.25}, {f: 659.25, d: 0.25}, {f: 587.33, d: 0.25}, {f: 523.25, d: 0.25},
+  {f: 493.88, d: 0.25}, {f: 440.00, d: 0.25}, {f: 493.88, d: 0.25}, {f: 523.25, d: 0.5},
+];
+let melodyIndex = 0;
+
+function playMelodyStep() {
+  if (!musicPlaying || !audioCtx) return;
+  const note = melody[melodyIndex % melody.length];
+  playTone(note.f, note.d * 0.9, 'triangle', 0.12);
+  playTone(note.f / 2, note.d * 0.9, 'sine', 0.06);
+  melodyIndex++;
+  musicTimeout = setTimeout(playMelodyStep, note.d * 1000);
+}
+
+function startMusic() {
+  initAudio();
+  if (musicPlaying) return;
+  musicPlaying = true;
+  melodyIndex = 0;
+  playMelodyStep();
+  document.getElementById('music-btn').textContent = '🎵';
+}
+
+function stopMusic() {
+  musicPlaying = false;
+  if (musicTimeout) { clearTimeout(musicTimeout); musicTimeout = null; }
+  document.getElementById('music-btn').textContent = '🔇';
+}
+
+function toggleMusic() {
+  if (musicPlaying) stopMusic(); else startMusic();
+}
+
+document.getElementById('music-btn').addEventListener('click', toggleMusic);
+
+// ============ הַקְרָאָה בְּעִבְרִית ============
+let heVoice = null;
+const speechQueue = [];
+let isSpeaking = false;
+
+function loadVoices() {
+  try {
+    const voices = speechSynthesis.getVoices();
+    heVoice = voices.find(v => /he/i.test(v.lang) && /female|נש|improved|hila|carmit|asaf/i.test(v.name))
+           || voices.find(v => /he-IL/i.test(v.lang))
+           || voices.find(v => /he/i.test(v.lang))
+           || voices[0];
+  } catch(e) {}
+}
+if ('speechSynthesis' in window) {
+  try {
+    speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+    setTimeout(loadVoices, 500);
+    setTimeout(loadVoices, 1500);
+  } catch(e) {}
+}
+
+function speak(text, onEnd) {
+  if (!('speechSynthesis' in window)) {
+    if (onEnd) setTimeout(onEnd, 100);
+    return;
+  }
+  speechQueue.push({ text, onEnd });
+  processSpeechQueue();
+}
+
+function processSpeechQueue() {
+  if (isSpeaking || speechQueue.length === 0) return;
+  isSpeaking = true;
+  const { text, onEnd } = speechQueue.shift();
+
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    isSpeaking = false;
+    if (onEnd) onEnd();
+    setTimeout(processSpeechQueue, 50);
+  };
+
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'he-IL';
+    u.rate = 0.95;
+    u.pitch = 1.3;
+    u.volume = 1.0;
+    if (heVoice) u.voice = heVoice;
+
+    u.onend = finish;
+    u.onerror = finish;
+
+    const estimatedMs = Math.max(1500, text.length * 90 + 800);
+    const watchdog = setTimeout(() => {
+      try {
+        if (speechSynthesis.speaking) {
+          const extra = setTimeout(finish, 2000);
+          u.onend = () => { clearTimeout(extra); finish(); };
+        } else {
+          finish();
+        }
+      } catch(e) { finish(); }
+    }, estimatedMs);
+
+    speechSynthesis.speak(u);
+  } catch(e) {
+    finish();
+  }
+}
+
+function stopSpeech() {
+  try {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  } catch(e) {}
+  speechQueue.length = 0;
+  isSpeaking = false;
+}
+
+// ============ ✅ הַקְרָאַת הַמָּסָךְ הָרִאשׁוֹן ============
+let greetingSpoken = false;
+
+function playStartGreeting() {
+  if (greetingSpoken) return;
+  greetingSpoken = true;
+  speak('שָׁלוֹם! בּוֹא נִלְמַד לִסְפּוֹר עַד עֶשֶׂר!');
+}
+
+function isStartScreenActive() {
+  return document.getElementById('start-screen').classList.contains('active');
+}
+
+// ניסיון מיד בטעינה (עובד בדסקטופ; במובייל עשוי להיחסם)
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    if (isStartScreenActive()) playStartGreeting();
+  }, 800);
+});
+
+// ✅ פתרון לנייד: נגן את ההקדשה עם מגע המשתמש הראשון, אם עדיין לא נשמעה
+document.addEventListener('pointerdown', (e) => {
+  if (greetingSpoken || !isStartScreenActive()) return;
+  // אם המשתמש לחץ ישר על כפתור "לשחק" — startGame ידבר בעצמו
+  if (e.target.closest && e.target.closest('#start-btn')) return;
+  playStartGreeting();
+});
+
+// ============ מַצָּב ============
+const state = {
+  level: 1,
+  questionIdx: 0,
+  totalQuestions: 6,
+  score: 0,
+  currentAnswer: 0,
+  locked: false,
+  matchPairs: [],
+  selectedMatch: null,
+  matchedCount: 0,
+  usedEmojis: [],
+  usedCorrectAnswers: new Set()
+};
+
+const ALL_EMOJIS = [
+  '🍎','🍌','🍓','🍇','🍊','🍒','🥕','🌟','🎈','🦋','🐞','🌸',
+  '🍭','🧁','🐠','🐥','🐶','🐱','🐰','🦊','🐻','🐼','🐨','🐯',
+  '🍉','🍋','🍑','🥝','🍍','🥥','🌺','🌻','🌷','🌼','🍄','🌵',
+  '🐸','🐢','🐙','🦀','🐝','🐛','🦜','🦩','🐧','🐦','🦉','🐴',
+  '🚗','🚂','✈️','🚀','⛵','🎠','🎡','🎢','🏀','⚽','🎾','🏈'
+];
+
+const BTN_COLORS = ['color-0', 'color-1', 'color-2', 'color-3'];
+
+// ============ שֶׁלֶב 1 ============
+function getAnswerRange(questionIndex) {
+  const ranges = [
+    [1, 5], [1, 5], [2, 6], [3, 7], [4, 8], [5, 9]
+  ];
+  return ranges[Math.min(questionIndex, ranges.length - 1)];
+}
+
+function getUniqueCorrectNumber(range) {
+  const [min, max] = range;
+  const candidates = [];
+  for (let i = min; i <= max; i++) {
+    if (!state.usedCorrectAnswers.has(i)) candidates.push(i);
+  }
+  if (candidates.length === 0) {
+    for (let i = 1; i <= 9; i++) {
+      if (!state.usedCorrectAnswers.has(i)) candidates.push(i);
+    }
+  }
+  if (candidates.length === 0) {
+    state.usedCorrectAnswers.clear();
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+  state.usedCorrectAnswers.add(chosen);
+  return chosen;
+}
+
+function generateUniqueAnswers(correct, range) {
+  const [min, max] = range;
+  const answers = new Set([correct]);
+  const candidates = [];
+  for (let i = min; i <= max; i++) {
+    if (i !== correct) candidates.push(i);
+  }
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+  for (let i = 0; i < Math.min(3, candidates.length); i++) {
+    answers.add(candidates[i]);
+  }
+  if (answers.size < 4) {
+    let n = 1;
+    const safetyLimit = 50;
+    while (answers.size < 4 && n <= safetyLimit) {
+      if (!answers.has(n)) answers.add(n);
+      n++;
+    }
+  }
+  return [...answers];
+}
+
+function getUniqueEmoji() {
+  const available = ALL_EMOJIS.filter(e => !state.usedEmojis.includes(e));
+  if (available.length === 0) {
+    state.usedEmojis = [];
+    return ALL_EMOJIS[Math.floor(Math.random() * ALL_EMOJIS.length)];
+  }
+  const emoji = available[Math.floor(Math.random() * available.length)];
+  state.usedEmojis.push(emoji);
+  return emoji;
+}
+
+function showLevel1Question() {
+  state.locked = false;
+  const [min, max] = getAnswerRange(state.questionIdx);
+  const count = getUniqueCorrectNumber([min, max]);
+  const emoji = getUniqueEmoji();
+  state.currentAnswer = count;
+
+  document.getElementById('match-area').style.display = 'none';
+  document.getElementById('items-area').style.display = 'flex';
+  document.getElementById('answers').style.display = 'grid';
+
+  const itemsArea = document.getElementById('items-area');
+  itemsArea.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const span = document.createElement('span');
+    span.className = 'item';
+    span.textContent = emoji;
+    span.style.animationDelay = (i * 0.08) + 's';
+    itemsArea.appendChild(span);
+  }
+
+  const allAnswers = generateUniqueAnswers(count, [min, max]);
+  for (let i = allAnswers.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allAnswers[i], allAnswers[j]] = [allAnswers[j], allAnswers[i]];
+  }
+
+  const answersDiv = document.getElementById('answers');
+  answersDiv.innerHTML = '';
+  allAnswers.forEach((n, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn ' + BTN_COLORS[idx % 4];
+    btn.textContent = n;
+    btn.addEventListener('click', () => checkAnswer1(n, btn));
+    answersDiv.appendChild(btn);
+  });
+
+  document.getElementById('question').textContent = 'כמה פריטים? 🤔';
+  speak('כַּמָּה פְּרִיטִים?');
+  updateProgress();
+}
+
+function checkAnswer1(n, btn) {
+  if (state.locked) return;
+  state.locked = true;
+  initAudio();
+  if (n === state.currentAnswer) {
+    btn.classList.add('correct');
+    playCorrect();
+    state.score += 10;
+    document.getElementById('score-badge').textContent = '⭐ ' + state.score;
+    speak('נָכוֹן!', () => {
+      setTimeout(() => {
+        state.questionIdx++;
+        if (state.questionIdx >= state.totalQuestions) {
+          goToLevel2();
+        } else {
+          showLevel1Question();
+        }
+      }, 300);
+    });
+  } else {
+    btn.classList.add('wrong');
+    playWrong();
+    speak('תַּחְשׁוֹב שׁוּב', () => {
+      btn.classList.remove('wrong');
+      state.locked = false;
+    });
+  }
+}
+
+// ============ שֶׁלֶב 2 ============
+function goToLevel2() {
+  const trans = document.getElementById('level-transition');
+  document.getElementById('transition-title').textContent = '🎯 שלב 2!';
+  document.getElementById('transition-text').textContent = 'חבר מספר לכמות המתאימה';
+  trans.classList.add('show');
+  speak('שָׁלָב שְׁתַּיִם! חַבֵּר מִסְפָּר לַכַּמּוּת הַמַּתְאִימָה', () => {
+    setTimeout(() => {
+      trans.classList.remove('show');
+      state.level = 2;
+      state.questionIdx = 0;
+      state.totalQuestions = 5;
+      state.usedEmojis = [];
+      document.getElementById('level-badge').textContent = 'שלב 2';
+      showLevel2();
+    }, 800);
+  });
+}
+
+function showLevel2() {
+  state.locked = false;
+  state.selectedMatch = null;
+  state.matchedCount = 0;
+  state.usedEmojis = [];
+
+  document.getElementById('items-area').style.display = 'none';
+  document.getElementById('answers').style.display = 'none';
+  document.getElementById('match-area').style.display = 'grid';
+  document.getElementById('question').textContent = 'חבר מספר לכמות 🎯';
+
+  const numbers = [];
+  const used = new Set();
+  let safety = 0;
+  while (numbers.length < 5 && safety < 100) {
+    const n = Math.floor(Math.random() * 9) + 1;
+    if (!used.has(n)) { used.add(n); numbers.push(n); }
+    safety++;
+  }
+
+  const matchArea = document.getElementById('match-area');
+  matchArea.innerHTML = '<div class="match-col" id="col-left"></div><div class="match-col" id="col-right"></div>';
+  const colL = document.getElementById('col-left');
+  const colR = document.getElementById('col-right');
+
+  state.matchPairs = [];
+  const shuffledRight = [...numbers].sort(() => Math.random() - 0.5);
+
+  numbers.forEach(n => {
+    const div = document.createElement('div');
+    div.className = 'match-item';
+    div.textContent = n;
+    div.dataset.type = 'num';
+    div.dataset.value = n;
+    div.addEventListener('click', () => onMatchClick(div));
+    colL.appendChild(div);
+    state.matchPairs.push({ numEl: div, countEl: null, value: n, matched: false });
+  });
+
+  shuffledRight.forEach(n => {
+    const div = document.createElement('div');
+    div.className = 'match-item match-emoji';
+    const emoji = getUniqueEmoji();
+    div.textContent = emoji.repeat(n);
+    div.dataset.type = 'count';
+    div.dataset.value = n;
+    div.addEventListener('click', () => onMatchClick(div));
+    colR.appendChild(div);
+    const pair = state.matchPairs.find(p => p.value === n);
+    pair.countEl = div;
+  });
+
+  speak('חַבֵּר מִסְפָּר לַכַּמּוּת');
+  updateProgress();
+}
+
+function onMatchClick(el) {
+  if (state.locked || el.classList.contains('matched')) return;
+  initAudio();
+
+  if (!state.selectedMatch) {
+    state.selectedMatch = el;
+    el.classList.add('selected');
+    return;
+  }
+
+  if (state.selectedMatch === el) {
+    el.classList.remove('selected');
+    state.selectedMatch = null;
+    return;
+  }
+
+  if (state.selectedMatch.dataset.type === el.dataset.type) {
+    state.selectedMatch.classList.remove('selected');
+    state.selectedMatch = el;
+    el.classList.add('selected');
+    return;
+  }
+
+  const a = state.selectedMatch;
+  const b = el;
+  if (a.dataset.value === b.dataset.value) {
+    a.classList.remove('selected');
+    a.classList.add('matched');
+    b.classList.add('matched');
+    state.matchedCount++;
+    state.score += 10;
+    document.getElementById('score-badge').textContent = '⭐ ' + state.score;
+    playCorrect();
+    speak('נָכוֹן!');
+    state.selectedMatch = null;
+    updateProgress();
+    if (state.matchedCount >= 5) {
+      setTimeout(() => finalScreen(), 1200);
+    }
+  } else {
+    a.classList.add('wrong-match');
+    b.classList.add('wrong-match');
+    playWrong();
+    speak('נַסֶּה שׁוּב', () => {
+      a.classList.remove('wrong-match', 'selected');
+      b.classList.remove('wrong-match');
+      state.selectedMatch = null;
+    });
+  }
+}
+
+function updateProgress() {
+  let pct = 0;
+  if (state.level === 1) {
+    pct = (state.questionIdx / state.totalQuestions) * 100;
+  } else {
+    pct = (state.matchedCount / 5) * 100;
+  }
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function finalScreen() {
+  document.getElementById('game-screen').classList.remove('active');
+  document.getElementById('final-screen').classList.add('active');
+  playFanfare();
+  speak('מְצֻיָּן! כֹּל הַכָּבוֹד!');
+  speak('לַחַץ עַל הַבַּלּוֹנִים כְּדֵי לְפוֹצֵץ אוֹתָם!');
+  startBalloons();
+}
+
+// ============ בַּלּוֹנִים ============
+let balloonInterval = null;
+const activeBalloons = new Set();
+
+function startBalloons() {
+  const colors = ['#F4A7A9','#F9B26A','#A7C59A','#C4A8DA','#A2B1BB','#F2AC55'];
+
+  function spawnBalloon(instant) {
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const darkerColor = shade(color, -40);
+    b.style.background = `radial-gradient(circle at 35% 35%, ${lighten(color, 30)}, ${color} 50%, ${darkerColor})`;
+    const leftPos = Math.random() * (window.innerWidth - 100);
+    b.style.left = leftPos + 'px';
+    const duration = 18 + Math.random() * 8;
+    b.style.animationDuration = duration + 's';
+
+    let offset = 0;
+    if (instant) {
+      offset = Math.random() * duration * 0.75;
+      b.style.animationDelay = '-' + offset + 's';
+    }
+
+    const popHandler = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!activeBalloons.has(b)) return;
+      activeBalloons.delete(b);
+      popBalloon(b);
+      b.removeEventListener('click', popHandler);
+      b.removeEventListener('touchstart', popHandler);
+    };
+    b.addEventListener('click', popHandler);
+    b.addEventListener('touchstart', popHandler, { passive: false });
+
+    document.body.appendChild(b);
+    activeBalloons.add(b);
+
+    const removeTimer = setTimeout(() => {
+      if (activeBalloons.has(b)) {
+        activeBalloons.delete(b);
+        b.remove();
+      }
+    }, (duration - offset) * 1000 + 200);
+    b._removeTimer = removeTimer;
+  }
+
+  for (let i = 0; i < 12; i++) {
+    setTimeout(() => spawnBalloon(true), i * 80);
+  }
+  balloonInterval = setInterval(() => spawnBalloon(false), 1100);
+}
+
+function shade(hex, percent) {
+  const num = parseInt(hex.replace('#',''), 16);
+  let r = (num >> 16) + percent;
+  let g = ((num >> 8) & 0x00FF) + percent;
+  let b = (num & 0x0000FF) + percent;
+  r = Math.max(0, Math.min(255, r));
+  g = Math.max(0, Math.min(255, g));
+  b = Math.max(0, Math.min(255, b));
+  return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+}
+function lighten(hex, percent) { return shade(hex, percent); }
+
+function popBalloon(b) {
+  initAudio();
+  playPop();
+  const rect = b.getBoundingClientRect();
+  const pop = document.createElement('div');
+  pop.className = 'pop-effect';
+  pop.textContent = '💥';
+  pop.style.left = (rect.left + rect.width/2 - 30) + 'px';
+  pop.style.top = (rect.top + rect.height/2 - 30) + 'px';
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 600);
+  if (b._removeTimer) clearTimeout(b._removeTimer);
+  b.remove();
+}
+
+// ============ נִיהוּל ============
+function startGame() {
+  initAudio();
+  startMusic();
+  greetingSpoken = true; // לא לנגן שוב את ההקדשה
+  document.getElementById('start-screen').classList.remove('active');
+  document.getElementById('game-screen').classList.add('active');
+  state.level = 1;
+  state.questionIdx = 0;
+  state.score = 0;
+  state.totalQuestions = 6;
+  state.usedEmojis = [];
+  state.usedCorrectAnswers = new Set();
+  document.getElementById('level-badge').textContent = 'שלב 1';
+  document.getElementById('score-badge').textContent = '⭐ 0';
+  speak('שָׁלָב רִאשׁוֹן! סְפֹר אֶת הַפְּרִיטִים', () => {
+    setTimeout(showLevel1Question, 300);
+  });
+}
+
+function restartGame() {
+  if (balloonInterval) { clearInterval(balloonInterval); balloonInterval = null; }
+  activeBalloons.forEach(b => {
+    if (b._removeTimer) clearTimeout(b._removeTimer);
+    b.remove();
+  });
+  activeBalloons.clear();
+  document.querySelectorAll('.pop-effect').forEach(e => e.remove());
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('start-screen').classList.add('active');
+  stopSpeech();
+  stopMusic();
+  // ✅ חזור למסך הפתיחה — נגן את ההקדשה שוב (המגע כבר התרחש, מותר)
+  greetingSpoken = false;
+  setTimeout(playStartGreeting, 400);
+}
+
+const startBtn = document.getElementById('start-btn');
+let hoverSpoken = false;
+startBtn.addEventListener('mouseenter', () => {
+  if (!hoverSpoken) {
+    speak('לַחַץ כְּדֵי לְשַׂחֵק!');
+    hoverSpoken = true;
+  }
+});
+startBtn.addEventListener('mouseleave', () => {
+  hoverSpoken = false;
+});
+
+document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('restart-btn-final').addEventListener('click', restartGame);
+
+// ✅ מניעת זום כפול ב-iOS
+document.addEventListener('touchstart', (e) => {
+  if (e.touches.length > 1) e.preventDefault();
+}, { passive: false });
+
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, false);
+</script>
+</body>
+</html>
